@@ -1,0 +1,1633 @@
+--[[
+████████████████████████████████
+██   SCRIPT BY LUIZ            ██
+██   discord.gg/6zzKKbsdk      ██
+████████████████████████████████
+]]
+
+getgenv().Cosmetics = true -- Habilita skin TSH
+local _earlyPlayer=game.Players.LocalPlayer
+local _earlyMahoragaTool=Instance.new("Tool");_earlyMahoragaTool.Name="Mahoraga: Boost";_earlyMahoragaTool.RequiresHandle=false;_earlyMahoragaTool.Parent=_earlyPlayer.Backpack
+
+local Players=game:GetService("Players")
+local TweenService=game:GetService("TweenService")
+local RunService=game:GetService("RunService")
+local player=Players.LocalPlayer
+local char=player.Character or player.CharacterAdded:Wait()
+local humanoid=char:WaitForChild("Humanoid")
+local animator=humanoid:WaitForChild("Animator")
+local hrp=char:WaitForChild("HumanoidRootPart")
+local awakeningActive=false
+
+-- REMOVE EFEITOS DE BRACO
+task.spawn(function()
+	for i=1,35 do
+		pcall(function() player.Character:WaitForChild('BarrageBind'):Destroy() end)
+		wait()
+	end
+end)
+
+-- ===== TSH SETUP =====
+local tsh_a = player
+local tsh_b = char
+local tsh_c = humanoid:WaitForChild("Animator")
+local tsh_d = hrp
+local tsh_e = tsh_c
+local tsh_f = loadstring(game:HttpGet("https://raw.githubusercontent.com/skibiditoiletfan2007/ScriptPackages/refs/heads/main/ParticleHandlerAUT.lua"))()
+local tsh_g = loadstring(game:HttpGet("https://raw.githubusercontent.com/skibiditoiletfan2007/KOKUSENNN/refs/heads/main/LightningBolt.lua"))()
+local tsh_h = loadstring(game:HttpGet("https://raw.githubusercontent.com/skibiditoiletfan2007/KOKUSENNN/refs/heads/main/Trove.lua"))()
+
+print("Loading TSH assets...")
+local TSH_BASE = "https://github.com/NotXz3l/Roblox-Scripts/TSB/JJK/The%20Strongest%20Of%20History/Assets/raw/main/"
+local TSH_CACHE = {}
+local function GetGitSoundID(name)
+	if TSH_CACHE[name] then return TSH_CACHE[name] end
+	local ok, r = pcall(function()
+		local fn = "tsh_"..name..".mp3"
+		if not isfile(fn) then
+			local ok2, res = pcall(function() return game:HttpGet(TSH_BASE..name..".mp3") end)
+			if ok2 and res then writefile(fn, res) else return nil end
+		end
+		return (getcustomasset or getsynasset)(fn)
+	end)
+	if ok and r then TSH_CACHE[name] = r end
+	return ok and r or nil
+end
+print("TSH assets loaded!")
+
+-- ===== SPAWN =====
+local function runSpawn(spawnChar, spawnHum, spawnHRP, spawnAnimator)
+	local function playAnim(id, speed, timePos)
+		local anim = Instance.new("Animation")
+		anim.AnimationId = "rbxassetid://" .. id
+		local track = spawnAnimator:LoadAnimation(anim)
+		track.Priority = Enum.AnimationPriority.Action4
+		track:Play(0.1)
+		track:AdjustSpeed(speed or 1)
+		if timePos then task.defer(function() track.TimePosition = timePos end) end
+		return track
+	end
+
+	local function playSound(id)
+		local s = Instance.new("Sound")
+		s.SoundId = "rbxassetid://" .. id
+		s.Volume = 1
+		s.Parent = spawnHRP
+		s:Play()
+		game.Debris:AddItem(s, 30)
+	end
+
+	local ok, obj = pcall(function()
+		return game:GetObjects("rbxassetid://135612536689375")[1]
+	end)
+	if not ok or not obj then warn("❌ Asset do trono falhou") return end
+	obj.Parent = workspace
+	task.wait(3)
+
+	local ThroneSource = workspace.MainModule
+		and workspace.MainModule:FindFirstChild("Services")
+		and workspace.MainModule.Services:FindFirstChild("CharacterAssets")
+		and workspace.MainModule.Services.CharacterAssets:FindFirstChild("King Of Curses")
+		and workspace.MainModule.Services.CharacterAssets["King Of Curses"]:FindFirstChild("Models")
+		and workspace.MainModule.Services.CharacterAssets["King Of Curses"].Models:FindFirstChild("Throne")
+		and workspace.MainModule.Services.CharacterAssets["King Of Curses"].Models.Throne:FindFirstChild("ThronePart")
+	if not ThroneSource then warn("❌ Throne não encontrado") return end
+
+	local Throne = ThroneSource:Clone()
+	Throne.Parent = workspace
+
+	local function positionThrone()
+		local targetCF = spawnHRP.CFrame * CFrame.new(0, -3, 3)
+		if Throne:IsA("Model") then
+			if not Throne.PrimaryPart then
+				Throne.PrimaryPart = Throne:FindFirstChildWhichIsA("BasePart", true)
+			end
+			if Throne.PrimaryPart then Throne:PivotTo(targetCF) end
+		elseif Throne:IsA("BasePart") then
+			Throne.CFrame = targetCF
+			Throne.Anchored = true
+			Throne.CanCollide = false
+		end
+	end
+	positionThrone()
+
+	for _, v in pairs(Throne:GetDescendants()) do
+		pcall(function()
+			if v:IsA("BasePart") then
+				v.Anchored = true
+				v.CanCollide = false
+				if v.Transparency >= 0.95 then v.Transparency = 0 end
+			end
+			if v:IsA("ParticleEmitter") then
+				v.Enabled = true
+				v:Emit(50)
+			end
+		end)
+	end
+
+	playSound("138636295712856")
+
+	local e1 = playAnim("18450697195", 0.5)
+
+	task.delay(1.5, function()
+		e1:Stop(0.2)
+
+		local root = Throne:IsA("Model") and Throne.PrimaryPart or Throne
+		if root then
+			TweenService:Create(root, TweenInfo.new(1, Enum.EasingStyle.Exponential, Enum.EasingDirection.In), {
+				CFrame = root.CFrame * CFrame.new(0, -10, 0)
+			}):Play()
+		end
+
+		local e2 = playAnim("98542310119798", 0.8)
+
+		task.delay(1.6, function()
+			e2:Stop(0.4)
+			local e3 = playAnim("133818134745501", 0.5, 0.6)
+
+			task.delay(2, function()
+				e3:Stop(0.5)
+				playSound("126450156385848")
+				game.Debris:AddItem(Throne, 2)
+			end)
+		end)
+	end)
+end
+
+-- Roda spawn agora e toda vez que morrer/respawnar
+task.spawn(function() runSpawn(char, humanoid, hrp, animator) end)
+player.CharacterAdded:Connect(function(newChar)
+	local newHum = newChar:WaitForChild("Humanoid")
+	local newHRP = newChar:WaitForChild("HumanoidRootPart")
+	local newAnim = newHum:WaitForChild("Animator")
+	task.spawn(function() runSpawn(newChar, newHum, newHRP, newAnim) end)
+end)
+
+-- Skin TSH
+pcall(function()
+	local sk = game.ReplicatedStorage:FindFirstChild("Sukuna")
+	if sk then sk:Destroy() end
+	local amb = workspace:FindFirstChild("Ambience")
+	if amb then amb:Destroy() end
+end)
+local tsh_i = game:GetObjects("rbxassetid://123580993986284")[1]
+tsh_i.Parent = game.ReplicatedStorage
+
+-- TSH helpers
+local function tsh_loadAnim(animId)
+	local a=Instance.new("Animation")
+	a.AnimationId="rbxassetid://"..tostring(animId):match("%d+")
+	local t=tsh_e:LoadAnimation(a)
+	return t
+end
+local function tsh_sound(name, vol, parent)
+	local cleanName = name:gsub("%.mp3$","")
+	task.spawn(function()
+		local id = GetGitSoundID(cleanName)
+		if not id then return end
+		local s = Instance.new("Sound", parent)
+		s.SoundId = id
+		s.Volume = vol or 2
+		s:Play()
+		s.Ended:Connect(function() s.Volume=0; RunService.RenderStepped:Wait(); s:Destroy() end)
+	end)
+end
+local function tsh_findAnim(id)
+	for _,t in ipairs(tsh_e:GetPlayingAnimationTracks()) do
+		if t.Animation.AnimationId:match(id) then return t end
+	end
+end
+local function tsh_lightning(info)
+	local info=info or {}
+	local startV=info.Start or Vector3.new(0,0,0)
+	local endV=info.End or Vector3.new(0,0,0)
+	local att0=Instance.new("Attachment");att0.Position=startV;att0.Archivable=false;att0.Parent=workspace.Terrain
+	local att1=Instance.new("Attachment");att1.Position=endV;att1.Archivable=false;att1.Parent=workspace.Terrain
+	local bolt=tsh_g.new(att0,att1,info.Amount or 12)
+	bolt.Color=Color3.fromRGB(125,0,0);bolt.MinRadius=0;bolt.MaxRadius=2.5
+	bolt.PulseLength=1.5;bolt.PulseSpeed=4;bolt.Thickness=0.6;bolt.FadeLength=0.25
+	bolt.AnimationSpeed=8
+	if info.Info then for k,v in pairs(info.Info) do bolt[k]=v end end
+	return bolt,function(a,d)
+		local b=bolt
+		if getmetatable(b) then b:DestroyDissipate(a,d) end
+		att0:Destroy();att1:Destroy()
+	end
+end
+
+-- TSH Skin applicator
+if getgenv().Cosmetics then
+	pcall(function()
+		for _,v in ipairs(char:GetDescendants()) do
+			if v:IsA("Accessory") or v:IsA("CharacterMesh") then v:Destroy() end
+		end
+		char.Head.face:Destroy()
+	end)
+	local cosmetic=tsh_i.Cosmetic
+	cosmetic.Parent=char
+	for _,v in ipairs(cosmetic:GetChildren()) do
+		if v:IsA("Model") then
+			local partName=v.Name
+			local bodyPart=char:FindFirstChild(partName)
+			if bodyPart and bodyPart:IsA("BasePart") then
+				local weld=Instance.new("Weld")
+				weld.Part0=v.Container;weld.Part1=bodyPart;weld.Parent=v.Container
+				v.Parent=bodyPart
+			end
+			if partName:lower():find("marking") then
+				local stripped=partName:gsub("Marking%s*","")
+				local bp=char:FindFirstChild(stripped)
+				if bp and bp:IsA("BasePart") then
+					local weld=Instance.new("Weld")
+					weld.Part0=v.Container;weld.Part1=bp;weld.Parent=v.Container
+					v.Parent=bp
+				end
+			end
+		end
+	end
+	cosmetic:Destroy()
+	RunService.Heartbeat:Connect(function()
+		for _,p in ipairs(char:GetChildren()) do
+			if p:IsA("BasePart") and p:IsDescendantOf(char) and not p:IsA("Accessory") then
+				local n=p.Name:lower()
+				if n:find("head") or n:find("torso") or n:find("arm") or n:find("leg") then
+					task.spawn(function() p.Transparency=1 end)
+				end
+			end
+		end
+	end)
+end
+
+-- ATAQUE 1: DISMANTLE (do TSH completo)
+humanoid.AnimationPlayed:Connect(function(animationTrack)
+	if animationTrack.Animation.AnimationId ~= "rbxassetid://10468665991" then return end
+	animationTrack:AdjustWeight(-99999, 0)
+
+	if not char:GetAttribute("Sukuna_SHRINEACTIVE") then
+		if humanoid.FloorMaterial ~= Enum.Material.Air then
+			-- GROUND normal: animação 18896127525
+			local a = tsh_loadAnim(18896127525)
+			a.Priority = Enum.AnimationPriority.Action4
+			a:Play(0.1)
+			a:AdjustSpeed(1.8)
+			-- Som black flash chão
+			local s = Instance.new("Sound")
+			s.SoundId = "rbxassetid://105134949595632"
+			s.Volume = 2; s.Parent = tsh_d; s:Play()
+			game.Debris:AddItem(s, 5)
+			-- VFX black flash
+			task.delay(0.2, function()
+				pcall(function()
+					local bf = tsh_i.LMB.Dismantle:Clone()
+					bf.Parent = tsh_d
+					bf.CFrame = tsh_d.CFrame * CFrame.new(0, 0, -3) + tsh_d.CFrame.LookVector
+					tsh_f.EmitFromAttribute(bf)
+					tsh_f.DestroyByMaxLifetime(bf)
+				end)
+			end)
+		else
+			-- AIR do TSH
+			tsh_sound("heiandawn_air.mp3", 2, tsh_d)
+			-- Som blackflash ar
+			local s = Instance.new("Sound")
+			s.SoundId = "rbxassetid://110862501473869"
+			s.Volume = 2; s.Parent = tsh_d; s:Play()
+			game.Debris:AddItem(s, 5)
+			local spinFX = tsh_i.HeianDawn.Spin:Clone()
+			spinFX.Parent = tsh_d
+			spinFX.CFrame = tsh_d.CFrame + tsh_d.CFrame.LookVector
+			tsh_f.EmitFromAttribute(spinFX)
+			tsh_f.DestroyByMaxLifetime(spinFX)
+			local spinAnim = tsh_loadAnim(101588604872680)
+			spinAnim.Priority = Enum.AnimationPriority.Action4
+			spinAnim:Play(0.1)
+			spinAnim:AdjustSpeed(2)
+			task.delay(.5, function()
+				spinAnim:Stop(.2)
+				local hitAnim = tsh_loadAnim(12509505723)
+				hitAnim.Priority = Enum.AnimationPriority.Action4
+				hitAnim:Play(0.1)
+				hitAnim:AdjustSpeed(1.5)
+				hitAnim.TimePosition = .4
+				tsh_sound("heiandawn_aerial_hit.mp3", 2, workspace)
+				local hitFX = tsh_i.HeianDawn.Hit:Clone()
+				hitFX.Parent = tsh_d
+				hitFX.CFrame = tsh_d.CFrame * CFrame.new(0, 0, -3.25) + tsh_d.CFrame.LookVector
+				tsh_f.EmitFromAttribute(hitFX)
+				tsh_f.DestroyByMaxLifetime(hitFX)
+				local proj = tsh_i.HeianDawn.Projectile:Clone()
+				proj.Parent = workspace.Thrown
+				local projPart = proj.PrimaryPart or proj:FindFirstChildWhichIsA("BasePart")
+				local offsets = {}
+				for _,p in ipairs(proj:GetChildren()) do
+					if p:IsA("BasePart") and p ~= projPart then
+						offsets[p] = projPart.CFrame:ToObjectSpace(p.CFrame)
+					end
+				end
+				local syncConn
+				syncConn = RunService.Heartbeat:Connect(function()
+					for p,off in pairs(offsets) do p.CFrame = projPart.CFrame * off end
+				end)
+				projPart.CFrame = tsh_d.CFrame * CFrame.new(0, 0, -4) * CFrame.Angles(0, 0, math.rad(90))
+				local tw = game.TweenService:Create(projPart, TweenInfo.new(2, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {
+					CFrame = projPart.CFrame + (tsh_d.CFrame.LookVector * 800)
+				})
+				tw:Play()
+				tw.Completed:Connect(function() syncConn:Disconnect(); proj:Destroy() end)
+
+				-- Gyros do ar (igual TSH)
+				local rootAtt = tsh_d:FindFirstChild("RootAttachment")
+				if not rootAtt then
+					rootAtt = Instance.new("Attachment")
+					rootAtt.Name = "RootAttachment"
+					rootAtt.Parent = tsh_d
+				end
+				local rotGyro = tsh_i.Gyros.Rotation:Clone()
+				rotGyro.Attachment0 = rootAtt; rotGyro.Parent = tsh_d; rotGyro.Enabled = true
+				local posGyro = tsh_i.Gyros.Position:Clone()
+				posGyro.Attachment0 = rootAtt; posGyro.Parent = tsh_d
+				posGyro.Position = tsh_d.Position; posGyro.Enabled = true
+				local velGyro = tsh_i.Gyros.VerticalVelocity:Clone()
+				velGyro.Attachment0 = rootAtt; velGyro.Parent = tsh_d
+				velGyro.MaxForce = 50000
+				velGyro.LineDirection = Vector3.new(0,1,0)
+				velGyro.Enabled = true
+
+				local flightDist = 3
+				local flightT = os.clock()
+				repeat
+					task.wait()
+					if not tsh_d.Parent then break end
+					local cam = workspace.CurrentCamera
+					if cam then
+						rotGyro.CFrame = CFrame.new(tsh_d.Position, tsh_d.Position + cam.CFrame.LookVector)
+					end
+					local rp1 = RaycastParams.new()
+					rp1.FilterDescendantsInstances = {char}
+					rp1.FilterType = Enum.RaycastFilterType.Blacklist
+					local hit6 = workspace:Raycast(tsh_d.Position, Vector3.new(0,-6,0), rp1)
+					local hitD = workspace:Raycast(tsh_d.Position, Vector3.new(0,-flightDist,0), rp1)
+					if hit6 then
+						if os.clock() - flightT >= 1 then
+							velGyro.LineVelocity = hitD == nil and -1.5 or 1.5
+							flightT = os.clock()
+						end
+					else
+						velGyro.LineVelocity = 0
+					end
+				until not animationTrack.IsPlaying
+				rotGyro:Destroy(); posGyro:Destroy(); velGyro:Destroy()
+			end)
+		end
+	else
+		-- SHRINE ACTIVE: animação 105442749844047 → 134494086123052
+		local a = tsh_loadAnim(105442749844047)
+		a.Priority = Enum.AnimationPriority.Action4
+		a:Play(0.1)
+		task.delay(.3, function()
+			a:Stop(.2)
+			local b = tsh_loadAnim(134494086123052)
+			b.Priority = Enum.AnimationPriority.Action4
+			b:Play(.2)
+			b.TimePosition = 2.75
+			task.delay(1, b.Stop, b, 0.3)
+		end)
+	end
+end)
+
+-- ATAQUE 2: CLEAVE (do TSH - completo ground + air)
+humanoid.AnimationPlayed:Connect(function(animationTrack)
+	if animationTrack.Animation.AnimationId ~= "rbxassetid://10466974800" then return end
+	animationTrack:AdjustWeight(-99999, 0)
+
+	local isAir = humanoid.FloorMaterial == Enum.Material.Air
+
+	if not isAir then
+		-- GROUND CLEAVE do TSH
+		local a = tsh_loadAnim(15290930205)
+		a.Priority = Enum.AnimationPriority.Action4
+		a:Play(.1)
+		a:AdjustSpeed(.9)
+		a.TimePosition = .3
+		local s2 = Instance.new("Sound")
+		s2.SoundId = "rbxassetid://115548146958665"
+		s2.Volume = 2; s2.Parent = tsh_d; s2:Play()
+		game.Debris:AddItem(s2, 5)
+
+		local words = tsh_i.Cleave.Words:Clone()
+		words.Parent = tsh_d
+		words.CFrame = tsh_d.CFrame
+		game.Debris:AddItem(words, 2)
+		tsh_f.AttachTo(words, {Part=tsh_d, Offset=CFrame.new(0,0,3)})
+		tsh_f.EmitFromAttribute(words)
+		tsh_f.DestroyByMaxLifetime(words)
+
+		local mainSlash = tsh_i.Cleave.MainSlash:Clone()
+		mainSlash.Parent = tsh_d
+		mainSlash.CFrame = tsh_d.CFrame
+		tsh_f.AttachTo(mainSlash, {Part=tsh_d, Offset=CFrame.identity * CFrame.new(0,0,2)})
+		local cuts = mainSlash.cuts
+		local cutsnable = mainSlash.cutsnable
+		tsh_f.EmitFromAttribute(cuts)
+		tsh_f.DestroyByMaxLifetime(cuts)
+		tsh_f.EnableParticle(cutsnable, true)
+		task.delay(1.6, function()
+			tsh_f.EnableParticle(cutsnable, false)
+			game.Debris:AddItem(mainSlash, 1)
+		end)
+	else
+		-- AIR CLEAVE do TSH
+		local cam = workspace.CurrentCamera
+		local camSubjectOld = cam.CameraSubject
+		tsh_sound("cleave_air.mp3", 2, tsh_d)
+		tsh_d.CFrame = tsh_d.CFrame * CFrame.new(0, -3, 0)
+
+		local teleportFX = tsh_i.TeleportFX:Clone()
+		teleportFX.Parent = tsh_d
+		teleportFX.CFrame = tsh_d.CFrame + tsh_d.CFrame.LookVector
+		tsh_f.EmitFromAttribute(teleportFX)
+		tsh_f.DestroyByMaxLifetime(teleportFX)
+
+		local words = tsh_i.Cleave.Words:Clone()
+		words.Parent = tsh_d
+		words.CFrame = tsh_d.CFrame
+		tsh_f.AttachTo(words, {Part=tsh_d, Offset=CFrame.identity})
+		tsh_f.EmitFromAttribute(words)
+		tsh_f.DestroyByMaxLifetime(words)
+
+		local fireFX = tsh_i.Cleave.Fire:Clone()
+		fireFX.Parent = tsh_d
+		fireFX.CFrame = tsh_d.CFrame * CFrame.new(0, 0, -3)
+		tsh_f.EnableParticle(fireFX, true)
+		task.delay(1.8, function()
+			tsh_f.EnableParticle(fireFX, false)
+			game.Debris:AddItem(fireFX, 1)
+		end)
+
+		cam.CameraSubject = fireFX
+		local lookOffset = fireFX.CFrame.LookVector * -8 + Vector3.new(0, 3, 0)
+		local targetCF = CFrame.lookAt(fireFX.Position + lookOffset, fireFX.Position)
+		local runner
+		runner = game:GetService("RunService").Stepped:Connect(function()
+			if not targetCF then runner:Disconnect() return end
+			game.TweenService:Create(cam, TweenInfo.new(0.3, Enum.EasingStyle.Linear), {CFrame=targetCF}):Play()
+		end)
+
+		task.delay(0.5, function()
+			tsh_sound("cleave_air_hit.mp3", 2, tsh_d)
+		end)
+
+		-- animações air do TSH
+		local spinAnim = tsh_loadAnim(17363256069)
+		spinAnim.Priority = Enum.AnimationPriority.Action4
+		spinAnim:Play(5)
+		spinAnim.TimePosition = 5
+
+		local slashAnim = tsh_loadAnim(116153572280464)
+		slashAnim.Priority = Enum.AnimationPriority.Action4
+		slashAnim:Play()
+
+		local v2 = Instance.new("BodyGyro", hrp)
+		v2.Name = "Client"
+		v2.MaxTorque = Vector3.new(1,1,1) * 10^10
+		v2.D = 70; v2.P = 16000
+		v2.CFrame = hrp.CFrame * CFrame.Angles(math.rad(-50), 0, 0)
+
+		task.wait(1.4)
+		tsh_d.Anchored = true
+		spinAnim:Stop(); slashAnim:Stop()
+		cam.CameraSubject = camSubjectOld
+		runner:Disconnect()
+
+		local landAnim = tsh_loadAnim(114095570398448)
+		landAnim.Priority = Enum.AnimationPriority.Action4
+		landAnim:Play()
+		tsh_d.CFrame = char.Torso and char.Torso.CFrame or tsh_d.CFrame
+		v2:Destroy()
+		task.wait(.2)
+		tsh_d.Anchored = false
+	end
+end)
+
+-- ATAQUE 3: FIENDISH RUSH (do TSH)
+animator.AnimationPlayed:Connect(function(animationTrack)
+	if animationTrack.Animation.AnimationId ~= "rbxassetid://10471336737" then return end
+	animationTrack:AdjustWeight(-99999, 0)
+
+	local isAir = humanoid.FloorMaterial == Enum.Material.Air
+
+	if not isAir then
+		pcall(function() tsh_sound("fiendish.mp3", 2, tsh_d) end)
+		local a = tsh_loadAnim(85025226664507)
+		a.Priority = Enum.AnimationPriority.Action4
+		a:Play(.1)
+		task.defer(function() a.TimePosition = 1.1 end)
+	else
+		pcall(function() tsh_sound("fiendish.mp3", 2, tsh_d) end)
+
+		-- Teleporta pro inimigo mais próximo
+		local closest = nil
+		local closestDist = math.huge
+		pcall(function()
+			for _, model in pairs(workspace.Live:GetChildren()) do
+				if model ~= char then
+					local tHRP = model:FindFirstChild("HumanoidRootPart")
+					local tHum = model:FindFirstChild("Humanoid")
+					if tHRP and tHum and tHum.Health > 0 then
+						local dist = (tHRP.Position - hrp.Position).Magnitude
+						if dist < closestDist then closestDist = dist; closest = tHRP end
+					end
+				end
+			end
+		end)
+		if closest then
+			hrp.CFrame = closest.CFrame * CFrame.new(0, 1.5, 1.5)
+		end
+
+		local a = tsh_loadAnim(18897118507)
+		a.Priority = Enum.AnimationPriority.Action4
+		a:Play(.1)
+		a.TimePosition = 1.3
+
+		pcall(function()
+			local tpFX = tsh_i.TeleportFX:Clone()
+			tpFX.Parent = tsh_d
+			tpFX.CFrame = char.Torso.CFrame + tsh_d.CFrame.LookVector
+			tsh_f.EmitFromAttribute(tpFX)
+			tsh_f.DestroyByMaxLifetime(tpFX)
+		end)
+
+		task.delay(.2, function()
+			a:Stop(.1)
+			local b = tsh_loadAnim(17838619895)
+			b.Priority = Enum.AnimationPriority.Action4
+			b:Play(.1)
+			b.TimePosition = .5
+
+			local hitPos = tsh_d.CFrame * CFrame.new(0, -3, -4)
+			task.delay(0.333, function()
+				pcall(function()
+					local emit = tsh_i.HeianDawn.Emit:Clone()
+					emit.Parent = tsh_d
+					emit.CFrame = hitPos + tsh_d.CFrame.LookVector
+					tsh_f.EmitFromAttribute(emit)
+					tsh_f.DestroyByMaxLifetime(emit)
+
+					local text = tsh_i.HeianDawn.Text:Clone()
+					text.Parent = tsh_d
+					text.CFrame = tsh_d.CFrame * CFrame.new(5.5, 0, 0) + tsh_d.CFrame.LookVector
+					tsh_f.EmitFromAttribute(text)
+					tsh_f.DestroyByMaxLifetime(text)
+				end)
+				pcall(function() tsh_sound("blackflash.mp3", 3, tsh_d) end)
+			end)
+		end)
+	end
+end)
+
+-- ATAQUE 4: KAMUTOKE (do TSH, era o 4º base do TSH)
+humanoid.AnimationPlayed:Connect(function(animationTrack)
+	if animationTrack.Animation.AnimationId ~= "rbxassetid://12510170988" then return end
+	animationTrack:AdjustWeight(-99999,0)
+	local a=tsh_loadAnim(12309835105)
+	a.Priority=Enum.AnimationPriority.Action4
+	a:Play(.1)
+	a:AdjustSpeed(.9)
+	a.TimePosition=.3
+	task.spawn(function()
+		tsh_d.Anchored=true
+		task.wait(.9)
+		tsh_d.Anchored=false
+	end)
+	tsh_sound("kamutoke.mp3",3,tsh_d)
+	local sk = Instance.new("Sound")
+	sk.SoundId = "rbxassetid://74506786249970"
+	sk.Volume = 3; sk.Parent = tsh_d; sk:Play()
+	game.Debris:AddItem(sk, 6)
+	task.wait(.5)
+	local beam=tsh_i.Kamutoke.Beam:Clone()
+	beam.Parent=tsh_d
+	beam.CFrame=tsh_d.CFrame*CFrame.new(0,-3,-4)+tsh_d.CFrame.LookVector
+	tsh_f.EmitFromAttribute(beam)
+	tsh_f.DestroyByMaxLifetime(beam)
+	local center=tsh_i.Kamutoke.Center:Clone()
+	center.Parent=tsh_d
+	center.CFrame=tsh_d.CFrame*CFrame.new(0,-3,-4)+tsh_d.CFrame.LookVector
+	tsh_f.EmitFromAttribute(center)
+	tsh_f.DestroyByMaxLifetime(center)
+	local ground=tsh_i.Kamutoke.Ground:Clone()
+	ground.Parent=tsh_d
+	ground.CFrame=tsh_d.CFrame*CFrame.new(0,-3,-4)+tsh_d.CFrame.LookVector
+	tsh_f.EmitFromAttribute(ground)
+	tsh_f.DestroyByMaxLifetime(ground)
+	tsh_sound("kamutoke_start.mp3",3,tsh_d)
+	tsh_sound("kamutoke_hit.mp3",3,tsh_d)
+end)
+
+-- HOTBAR RENAME + BARRA
+local t1={
+	["1"]={original="Normal Punch",       new="Demonic Arts"},
+	["2"]={original="Consecutive Punches", new="Cleave"},
+	["3"]={original="Shove",              new="Fiendish Rush"},
+	["4"]={original="Uppercut",           new="Supreme Martial Solution"},
+}
+local t2={
+	["1"]={original="Death Counter",          new="Contants Slashes"},
+	["2"]={original="Table Flip",             new="Incomplete Shrine"},
+	["3"]={original="Serious Punch",          new="World Cutting Slash"},
+	["4"]={original="Omni Directional Punch", new="Malevolent Shrine"},
+}
+
+local function applyFont(label)
+	label.Font=Enum.Font.Sarpanch
+	label.TextColor3=Color3.fromRGB(220,0,0)
+end
+
+local pg=player:WaitForChild("PlayerGui")
+
+coroutine.wrap(function()
+	while humanoid.Health>0 do
+		local hf=pg:FindFirstChild("Hotbar") and pg.Hotbar:FindFirstChild("Backpack") and pg.Hotbar.Backpack:FindFirstChild("Hotbar")
+		if hf then
+			for btn,data in pairs(t1) do
+				local base=hf:FindFirstChild(btn) and hf[btn]:FindFirstChild("Base")
+				local tn=base and base:FindFirstChild("ToolName")
+				if tn and tn.Text==data.original then tn.Text=data.new;applyFont(tn) end
+			end
+			for btn,data in pairs(t2) do
+				local base=hf:FindFirstChild(btn) and hf[btn]:FindFirstChild("Base")
+				local tn=base and base:FindFirstChild("ToolName")
+				if tn and tn.Text==data.original then tn.Text=data.new;applyFont(tn) end
+			end
+		end
+		wait(0.1)
+	end
+end)()
+
+-- Barra vermelha escura + HEIAN ERA
+task.wait(2)
+coroutine.wrap(function()
+	while true do
+		for _,obj in ipairs(pg:GetDescendants()) do
+			if obj:IsA("TextLabel") and obj.Text and obj.Text:lower():find("serious mode") then
+				obj.Text="HEIAN ERA"
+				obj.TextColor3=Color3.fromRGB(220,0,0)
+			end
+			if obj:IsA("ImageLabel") then
+				if obj.Name:lower()=="bar" and obj.Parent and obj.Parent.Name:lower()=="bar" then
+					obj.Image="rbxassetid://17136251960"
+					obj.ImageColor3=Color3.fromRGB(100,0,0)
+				elseif obj.Name:lower()=="glow" then
+					obj.Image="rbxassetid://17136251821"
+					obj.ImageColor3=Color3.fromRGB(80,0,0)
+				end
+			end
+		end
+		task.wait(0.5)
+	end
+end)()
+
+
+-- ===== DASHES (SJW) =====
+animator.AnimationPlayed:Connect(function(animationTrack)
+	local animationId = animationTrack.Animation.AnimationId
+
+	if animationId == "rbxassetid://10479335397" then coroutine.wrap(function()
+		animationTrack:AdjustWeight(-99999, 0)
+		for _,t in ipairs(humanoid:GetPlayingAnimationTracks()) do
+			if t.Animation.AnimationId ~= "rbxassetid://10479335397" then t:Stop(-14) end
+		end
+
+		-- Dash da frente do TSH (Descent)
+		local dashAnim = tsh_loadAnim(82694531595019)
+		dashAnim.Priority = Enum.AnimationPriority.Action4
+		dashAnim:Play(.1); dashAnim:AdjustSpeed(1.2); dashAnim.TimePosition = .3
+		tsh_sound("descent_start.mp3", 2, tsh_d)
+
+		task.wait(.2)
+		animationTrack:AdjustSpeed(0)
+		repeat task.wait() until animationTrack.TimePosition >= .3
+		animationTrack:AdjustSpeed(1)
+		dashAnim:AdjustSpeed(2)
+		tsh_sound("descent.mp3", 2, tsh_d)
+
+		-- VFX Slam no chão
+		local slam = tsh_i.Descent.Slam:Clone()
+		slam.Parent = tsh_d
+		local offset = CFrame.new(1, 0, -2)
+		local cf = tsh_d.CFrame * offset
+		local rp = RaycastParams.new()
+		rp.FilterType = Enum.RaycastFilterType.Include
+		rp.FilterDescendantsInstances = {workspace.Map}
+		local result = workspace:Raycast(cf.Position, Vector3.new(0, -8, 0), rp)
+		if result then
+			slam.CFrame = CFrame.new(result.Position + result.Normal * 0.125)
+			tsh_f.EmitFromAttribute(slam)
+			tsh_f.DestroyByMaxLifetime(slam)
+		end
+	end)() end
+
+	if animationId == "rbxassetid://10491993682" then coroutine.wrap(function()
+		local na=Instance.new("Animation"); na.AnimationId="rbxassetid://108974035701442"
+		local nt=animator:LoadAnimation(na)
+		nt.Looped=false; nt.Priority=Enum.AnimationPriority.Action4
+		nt:Play(0.1); nt:AdjustSpeed(1.3); nt.TimePosition=1.8
+		task.delay(1.1, function() nt:Stop(0.3) end)
+	end)() end
+
+	if animationId == "rbxassetid://10480793962" or animationId == "rbxassetid://10480796021" then coroutine.wrap(function()
+		local animIdNum = animationId == "rbxassetid://10480793962" and 13498239823 or 13498249507
+		local speed = animationId == "rbxassetid://10480793962" and 3 or 1.2
+		local na=Instance.new("Animation"); na.AnimationId="rbxassetid://"..animIdNum
+		local nt=animator:LoadAnimation(na)
+		nt.Looped=false; nt.Priority=Enum.AnimationPriority.Action4; nt:Play(0.2); nt:AdjustSpeed(speed)
+		local moveDir=humanoid.MoveDirection.Magnitude>0 and humanoid.MoveDirection or hrp.CFrame.LookVector
+		local dist=15
+		local rp=RaycastParams.new()
+		rp.FilterType=Enum.RaycastFilterType.Exclude
+		rp.FilterDescendantsInstances={char}
+		local result=workspace:Raycast(hrp.Position, moveDir*dist, rp)
+		if result then dist=(hrp.Position-result.Position).Magnitude end
+		hrp.CFrame=hrp.CFrame+CFrame.lookAt(hrp.Position, hrp.Position+moveDir).LookVector.Unit*dist
+	end)() end
+end)
+
+-- ===== M1 (do TSH) =====
+-- TSH M1 animações: 17889458563, 17325510002, 15162694192, 94353845974131
+-- TSH M1 triggers:  10469493270,  10469630950,  10469639222,  10469643643
+
+animator.AnimationPlayed:Connect(function(animTrack)
+	local id=animTrack.Animation.AnimationId
+
+	-- M1
+	if id=="rbxassetid://10469493270" then
+		animTrack:AdjustWeight(-99999,0)
+		local a=tsh_loadAnim(17889458563)
+		a.Priority=Enum.AnimationPriority.Action4;a:Play(.1)
+		tsh_sound("m1.mp3",2,tsh_d)
+		do local s=Instance.new("Sound",tsh_d);s.SoundId="rbxassetid://140626490819228";s.Volume=2;s:Play();game.Debris:AddItem(s,3) end
+
+	-- M2
+	elseif id=="rbxassetid://10469630950" then
+		animTrack:AdjustWeight(-99999,0)
+		for _,t in ipairs(tsh_e:GetPlayingAnimationTracks()) do
+			if t.Animation.AnimationId=="rbxassetid://17889458563" then t:Stop(.15) end
+		end
+		local a=tsh_loadAnim(17325510002)
+		a.Priority=Enum.AnimationPriority.Action4;a:Play(.1)
+		tsh_sound("m2.mp3",2,tsh_d)
+		do local s=Instance.new("Sound",tsh_d);s.SoundId="rbxassetid://140626490819228";s.Volume=2;s:Play();game.Debris:AddItem(s,3) end
+
+	-- M3
+	elseif id=="rbxassetid://10469639222" then
+		animTrack:AdjustWeight(-99999,0)
+		for _,t in ipairs(tsh_e:GetPlayingAnimationTracks()) do
+			if t.Animation.AnimationId=="rbxassetid://17325510002" then t:Stop(.15) end
+		end
+		local a=tsh_loadAnim(15162694192)
+		a.Priority=Enum.AnimationPriority.Action4;a:Play(.1)
+		tsh_sound("m3.mp3",2,tsh_d)
+		do local s=Instance.new("Sound",tsh_d);s.SoundId="rbxassetid://129180266772993";s.Volume=2;s:Play();game.Debris:AddItem(s,3) end
+		task.delay(.2,function()
+			local vfx=tsh_i.LMB.Dismantle:Clone()
+			vfx.Parent=tsh_d
+			vfx.CFrame=tsh_d.CFrame*CFrame.new(-1,0,-3.25)
+			tsh_f.EmitFromAttribute(vfx)
+			tsh_f.DestroyByMaxLifetime(vfx)
+		end)
+
+	-- M4
+	elseif id=="rbxassetid://10469643643" then
+		animTrack:AdjustWeight(-99999,0)
+		for _,t in ipairs(tsh_e:GetPlayingAnimationTracks()) do
+			if t.Animation.AnimationId=="rbxassetid://15162694192" then t:Stop(.15) end
+		end
+		local a=tsh_loadAnim(94353845974131)
+		a.Priority=Enum.AnimationPriority.Action4;a:Play(.1);a:AdjustSpeed(.8)
+		tsh_sound("m4.mp3",2,tsh_d)
+		do local s=Instance.new("Sound",tsh_d);s.SoundId="rbxassetid://74390733429671";s.Volume=2;s:Play();game.Debris:AddItem(s,3) end
+	end
+end)
+
+-- ===== M1 UPPERCUT (TSH) =====
+tsh_e.AnimationPlayed:Connect(function(animTrack)
+	if animTrack.Animation.AnimationId=="rbxassetid://10503381238" then
+		animTrack:AdjustWeight(-99999,0)
+		for _,t in ipairs(tsh_e:GetPlayingAnimationTracks()) do
+			if t.Animation.AnimationId=="rbxassetid://15162694192" then t:Stop(.15) end
+		end
+		local a=tsh_loadAnim(136370737633649)
+		a:Play(.1);a.Priority=Enum.AnimationPriority.Action4
+		a:AdjustSpeed(1.2);a.TimePosition=1
+		task.delay(0.3,a.Stop,a,1)
+	end
+end)
+
+-- ===== M1 HIT VFX (TSH) =====
+char:GetAttributeChangedSignal("LastM1Hitted"):Connect(function()
+	local raw=char:GetAttribute("LastM1Hitted");if not raw then return end
+	local name=tostring(raw):match("^(.-);;");if not name then return end
+	local enemy=workspace.Live:FindFirstChild(name)
+	if not (enemy and enemy:FindFirstChild("HumanoidRootPart")) then return end
+	local eHRP=enemy.HumanoidRootPart
+
+	local m1=tsh_findAnim("17889458563")
+	local m2=tsh_findAnim("17325510002")
+	local m3=tsh_findAnim("15162694192")
+	local m4=tsh_findAnim("94353845974131")
+	local ds=tsh_findAnim("10470104242")
+	local uc=tsh_findAnim("10503381238")
+
+	if uc then
+		-- uppercut: sem VFX hit (TSH tbm não emite)
+	elseif m1 then
+		tsh_sound("hit1.mp3",2,eHRP)
+		local vfx=tsh_i.LMB.Hit:Clone();vfx.Parent=eHRP
+		vfx.CFrame=eHRP.CFrame+tsh_d.CFrame.LookVector
+		tsh_f.EmitFromAttribute(vfx);tsh_f.DestroyByMaxLifetime(vfx)
+	elseif m2 then
+		tsh_sound("hit2.mp3",2,eHRP)
+		local vfx=tsh_i.LMB.Hit:Clone();vfx.Parent=eHRP
+		vfx.CFrame=eHRP.CFrame+tsh_d.CFrame.LookVector
+		tsh_f.EmitFromAttribute(vfx);tsh_f.DestroyByMaxLifetime(vfx)
+	elseif m3 then
+		tsh_sound("hit3.mp3",2,eHRP)
+		local vfx=tsh_i.LMB.Hit:Clone();vfx.Parent=eHRP
+		vfx.CFrame=eHRP.CFrame+tsh_d.CFrame.LookVector
+		tsh_f.EmitFromAttribute(vfx);tsh_f.DestroyByMaxLifetime(vfx)
+	elseif m4 then
+		tsh_sound("hit4.mp3",2,eHRP)
+		local vfx=tsh_i.LMB.Heavy:Clone();vfx.Parent=eHRP
+		vfx.CFrame=eHRP.CFrame+tsh_d.CFrame.LookVector
+		tsh_f.EmitFromAttribute(vfx);tsh_f.DestroyByMaxLifetime(vfx)
+	elseif ds then
+		local vfx=tsh_i.LMB.Heavy:Clone();vfx.Parent=eHRP
+		vfx.CFrame=eHRP.CFrame+tsh_d.CFrame.LookVector
+		tsh_f.EmitFromAttribute(vfx);tsh_f.DestroyByMaxLifetime(vfx)
+	end
+end)
+
+-- ===== DOWNSLAM (TSH) =====
+animator.AnimationPlayed:Connect(function(animTrack)
+	if animTrack.Animation.AnimationId=="rbxassetid://10470104242" then
+		animTrack:AdjustWeight(-99999,0)
+		for _,t in ipairs(tsh_e:GetPlayingAnimationTracks()) do
+			if t.Animation.AnimationId=="rbxassetid://15162694192" then t:Stop(.15) end
+		end
+		local a=tsh_loadAnim(17799224866)
+		a.Priority=Enum.AnimationPriority.Action4;a:Play(.1)
+		a:AdjustSpeed(1.4);a.TimePosition=1.8
+		tsh_sound("downslam.mp3",2,tsh_d)
+		task.delay(0.3333,function()
+			tsh_sound("downslam_impact.mp3",2,tsh_d)
+			local slam=tsh_i.LMB.Slam:Clone()
+			slam.Parent=tsh_d
+			local offset=CFrame.new(0,0,-3.25)
+			local cf=tsh_d.CFrame
+			if not cf then return end
+			cf=cf*offset
+			local rayParams=RaycastParams.new()
+			rayParams.FilterType=Enum.RaycastFilterType.Include
+			rayParams.FilterDescendantsInstances={workspace.Map}
+			local result=workspace:Raycast(cf.Position,Vector3.new(0,-8,0),rayParams)
+			if result then
+				local pos=result.Position+result.Normal*0.125
+				slam.CFrame=CFrame.new(pos)
+				tsh_f.EmitFromAttribute(slam)
+				tsh_f.DestroyByMaxLifetime(slam)
+			end
+		end)
+	end
+end)
+
+-- ===== DOWNSLAM FINISHERS (TSH) =====
+animator.AnimationPlayed:Connect(function(animTrack)
+	local id=animTrack.Animation.AnimationId
+	if id=="rbxassetid://17859055671" then
+		animTrack:AdjustWeight(-99999,0)
+		local a=tsh_loadAnim(129651400898906)
+		a.Priority=Enum.AnimationPriority.Action4;a:Play(.1)
+
+	elseif id=="rbxassetid://17858878027" then
+		animTrack:AdjustWeight(-99999,0)
+		local a=tsh_loadAnim(14798608838)
+		a.Priority=Enum.AnimationPriority.Action4;a:Play(.1);a:AdjustSpeed(1.5)
+		local vfx=tsh_i.LMB.Finishers.CleaveSlam:Clone()
+		vfx.Parent=tsh_d
+		vfx.CFrame=tsh_d.CFrame*CFrame.new(0,0,-4)*CFrame.Angles(-1.5707963,0,-1.5707963)
+		for _,v in ipairs(vfx:GetDescendants()) do if v:IsA("ParticleEmitter") then v.Enabled=true end end
+		task.wait(.6)
+		game.Debris:AddItem(vfx,1)
+		for _,v in ipairs(vfx:GetDescendants()) do if v:IsA("ParticleEmitter") then v.Enabled=false end end
+		local vfx2=tsh_i.LMB.Finishers.FinalCleave:Clone()
+		vfx2.Parent=tsh_d
+		vfx2.CFrame=tsh_d.CFrame*CFrame.new(-6,0,-4)*CFrame.Angles(-1.5707963,0,-1.5707963)
+		tsh_f.EmitFromAttribute(vfx2)
+		tsh_f.DestroyByMaxLifetime(vfx2)
+
+	elseif id=="rbxassetid://17858997926" then
+		animTrack:AdjustWeight(-99999,0)
+		local a=tsh_loadAnim(18464372850)
+		a.Priority=Enum.AnimationPriority.Action4;a:Play(0.1);a.TimePosition=1.6
+
+	elseif id=="rbxassetid://17859015788" then
+		animTrack:AdjustWeight(-99999,0)
+		local a=tsh_loadAnim(18464362124)
+		a.Priority=Enum.AnimationPriority.Action4;a:Play(.1);a.TimePosition=1
+	end
+end)
+
+-- ===== ULT ACTIVATION (12447707844) =====
+humanoid.AnimationPlayed:Connect(function(track)
+	if track.Animation.AnimationId ~= "rbxassetid://12447707844" then return end
+	for _,t in pairs(humanoid:GetPlayingAnimationTracks()) do t:Stop() end
+
+	local a=Instance.new("Animation");a.AnimationId="rbxassetid://17106858586"
+	local t=humanoid:LoadAnimation(a);t:Play();t:AdjustSpeed(0);t.TimePosition=0;t:AdjustSpeed(1)
+end)
+
+-- ===== ULT 1: WORLD CUTTING SLASH / DC (11343318134) - DO TSH =====
+humanoid.AnimationPlayed:Connect(function(track)
+	if track.Animation.AnimationId ~= "rbxassetid://11343318134" then return end
+	track:AdjustWeight(-99999,0)
+
+	local ultconn=game.DescendantAdded:Connect(function(obj)
+		if obj:IsA("Sound") then
+			if obj.SoundId=="rbxassetid://11344413519" or obj.SoundId=="rbxassetid://11343517506"
+			or obj.SoundId=="rbxassetid://11344457907" or obj.SoundId=="rbxassetid://12290525938"
+			or obj.SoundId=="rbxassetid://11345993913" then
+				obj.Volume=0
+				RunService.RenderStepped:Wait()
+				obj:Destroy()
+			end
+		end
+	end)
+
+	local cam=workspace.CurrentCamera
+	local savedCF=cam.CFrame
+	cam.CameraType=Enum.CameraType.Custom
+	cam.CameraSubject=humanoid
+	cam.CFrame=savedCF
+	player.CameraMode=Enum.CameraMode.Classic
+	char.Head.Anchored=false
+
+	-- Bait VFX (do TSH)
+	local bait=tsh_i.Cleave.Bait:Clone()
+	bait.Parent=tsh_d
+	tsh_f.AttachTo(bait,{Part=tsh_d,Offset=CFrame.identity})
+	tsh_f.EnableParticle(bait,true)
+	task.delay(10,function()
+		tsh_f.EnableParticle(bait,false)
+		game.Debris:AddItem(bait,1)
+	end)
+
+	-- Animação DC do TSH (120001337057214 speed 0.4)
+	local dcAnim=tsh_loadAnim(120001337057214)
+	dcAnim.Priority=Enum.AnimationPriority.Action4
+	dcAnim:Play(.1)
+	dcAnim:AdjustSpeed(.4)
+
+	track.Stopped:Wait()
+	ultconn:Disconnect()
+	for _,t in pairs(player.Backpack:GetChildren()) do
+		-- rename moves back
+	end
+end)
+
+-- ===== ULT 2: FUGA / TABLE FLIP (11365563255) - DO TSH COMPLETO =====
+humanoid.AnimationPlayed:Connect(function(track)
+	if track.Animation.AnimationId ~= "rbxassetid://11365563255" then return end
+	track:AdjustWeight(-99999, 0)
+
+	-- NoRotate cleanup
+	if char then
+		for _,v in ipairs(char:GetChildren()) do
+			if v.Name == "NoRotate" then v:Destroy(); break end
+		end
+	end
+
+	local tableflipconn = workspace.DescendantAdded:Connect(function(obj)
+		if obj:IsA("Sound") then
+			if obj.SoundId=="rbxassetid://14762092682" or obj.SoundId=="rbxassetid://14762632034"
+			or obj.SoundId=="rbxassetid://14761553780" then
+				obj.Volume=0
+				RunService.RenderStepped:Wait()
+				obj:Destroy()
+			end
+		end
+	end)
+
+	local fugaAnim = tsh_loadAnim(17861840167)
+	fugaAnim.Priority = Enum.AnimationPriority.Action4
+	fugaAnim:Play(.3)
+	fugaAnim:AdjustSpeed(.2)
+
+	-- Domínio
+	local domModel = tsh_i.Domain.DomainModel:Clone()
+	domModel.Parent = char
+	domModel.RootPart.CFrame = tsh_d.CFrame * CFrame.new(0, 0, 60)
+
+	local startupFX = tsh_i.Domain.Startup:Clone()
+	startupFX.Parent = tsh_d
+	startupFX.CFrame = tsh_d.CFrame
+	tsh_f.EmitFromAttribute(startupFX)
+	tsh_f.DestroyByMaxLifetime(startupFX)
+
+	tsh_sound("domain.mp3", 2.5, tsh_d)
+	-- Som início fuga
+	local sf = Instance.new("Sound")
+	sf.SoundId = "rbxassetid://73054581380547"
+	sf.Volume = 2; sf.Parent = tsh_d; sf:Play()
+	game.Debris:AddItem(sf, 10)
+	task.wait(1)
+	tsh_sound("fuga_startup.mp3", 2, tsh_d)
+
+	-- Skybox
+	local skyboxFolder = Instance.new("Folder")
+	skyboxFolder.Name = "SukunaFX"
+	skyboxFolder.Parent = game.Lighting
+	for _,v in ipairs(tsh_i.Domain.Skybox:GetChildren()) do
+		v.Parent = skyboxFolder
+	end
+
+	-- Effects
+	for _,v in ipairs(domModel.Effects.Enabled:GetChildren()) do
+		v.CFrame = domModel.RootPart.CFrame
+	end
+	tsh_f.EnableParticle(domModel.Effects.Enabled, true)
+
+	-- Kanji + chão
+	local kanji = tsh_i.Open.Kanji:Clone()
+	kanji.Parent = tsh_d; kanji.CFrame = tsh_d.CFrame
+	tsh_f.EmitFromAttribute(kanji); tsh_f.DestroyByMaxLifetime(kanji)
+
+	local groundFX = tsh_i.Open.Ground:Clone()
+	groundFX.Parent = tsh_d; groundFX.CFrame = tsh_d.CFrame
+	tsh_f.AttachTo(groundFX, {Part=tsh_d, Offset=CFrame.identity})
+	tsh_f.EnableParticle(groundFX, true)
+	task.delay(5, function()
+		tsh_f.EnableParticle(groundFX, false)
+		game.Debris:AddItem(groundFX, 2)
+	end)
+
+	-- Braços
+	task.spawn(function()
+		local lArm = tsh_i.Open.LArm:Clone()
+		lArm.Parent = char["Left Arm"]
+		lArm.CFrame = char["Left Arm"].CFrame
+		tsh_f.AttachTo(lArm, {Part=char["Left Arm"], Offset=CFrame.identity})
+		local rArm = tsh_i.Open.RArm:Clone()
+		rArm.Parent = char["Right Arm"]
+		rArm.CFrame = char["Right Arm"].CFrame
+		tsh_f.AttachTo(rArm, {Part=char["Right Arm"], Offset=CFrame.identity})
+		task.wait(6)
+		rArm:Destroy(); lArm:Destroy()
+	end)
+
+	-- UltArrow
+	task.delay(2, function()
+		local arrow = tsh_i.Open.UltArrow:Clone()
+		arrow.Parent = char
+		arrow.ArrowPart.Anchored = true
+		local t0 = os.clock()
+		repeat
+			task.wait()
+			arrow.ArrowPart.CFrame = char["Left Arm"].CFrame * CFrame.Angles(math.rad(90), 0, 0)
+		until os.clock() - t0 >= 3
+		game.TweenService:Create(arrow.ArrowPart, TweenInfo.new(1), {
+			CFrame = arrow.ArrowPart.CFrame * CFrame.new(0, 0, 100)
+		}):Play()
+		task.wait(1)
+		arrow:Destroy()
+	end)
+
+	task.wait(5)
+	tsh_sound("fuga.mp3", 2, tsh_d)
+
+	local releaseFX = tsh_i.Open.Release:Clone()
+	releaseFX.Parent = tsh_d; releaseFX.CFrame = tsh_d.CFrame
+	tsh_f.EmitFromAttribute(releaseFX); tsh_f.DestroyByMaxLifetime(releaseFX)
+
+	local readyFX = tsh_i.Open.Ready:Clone()
+	readyFX.Parent = tsh_d; readyFX.CFrame = tsh_d.CFrame
+	tsh_f.EmitFromAttribute(readyFX); tsh_f.DestroyByMaxLifetime(readyFX)
+
+	-- renomeia moves (como o TSH faz)
+	for _,child in pairs(player.Backpack:GetChildren()) do
+		local nameMap = {
+			["Death Counter"]="World Cutting Slash",
+			["Table Flip"]="Supreme Ultimatum",
+			["Serious Punch"]="Fuga",
+			["Omni Directional Punch"]="???"
+		}
+		if nameMap[child.Name] then child:SetAttribute("FakeName", nameMap[child.Name]) end
+	end
+
+	task.wait(1)
+
+	tsh_sound("fuga_nuke.mp3", 5, workspace)
+	local sfe = Instance.new("Sound")
+	sfe.SoundId = "rbxassetid://131784297102472"
+	sfe.Volume = 3; sfe.Parent = workspace; sfe:Play()
+	game.Debris:AddItem(sfe, 8)
+
+	local orbExp = tsh_i.Open.OrbExplosion:Clone()
+	orbExp.Parent = tsh_d
+	orbExp.CFrame = tsh_d.CFrame * CFrame.new(0, 0, -100)
+	tsh_f.EmitFromAttribute(orbExp); tsh_f.DestroyByMaxLifetime(orbExp)
+
+	local pillar = tsh_i.Open.ExplosionPillar:Clone()
+	pillar.Parent = tsh_d
+	pillar:PivotTo(tsh_d.CFrame * CFrame.new(0, 0, -100))
+	local baseScale = pillar:GetScale()
+	pillar:ScaleTo(baseScale/4)
+	local scaleVal = Instance.new("NumberValue")
+	scaleVal.Value = baseScale/4; scaleVal.Parent = pillar
+	scaleVal.Changed:Connect(function(v) pillar:ScaleTo(v) end)
+	game.TweenService:Create(scaleVal, TweenInfo.new(7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Value=baseScale}):Play()
+	task.delay(5, function() game.Debris:AddItem(pillar, 1) end)
+
+	task.wait(5.7)
+	tsh_f.EnableParticle(domModel.Effects.Enabled, false)
+	tsh_sound("domain_break.mp3", 3.5, workspace)
+	do local s=Instance.new("Sound",workspace);s.SoundId="rbxassetid://125330293849444";s.Volume=3;s:Play();game.Debris:AddItem(s,4) end
+
+	-- Flash branco
+	local flashGui = Instance.new("ScreenGui")
+	flashGui.IgnoreGuiInset = true; flashGui.ResetOnSpawn = false; flashGui.Parent = player.PlayerGui
+	local flashFrame = Instance.new("Frame")
+	flashFrame.Size = UDim2.fromScale(1,1); flashFrame.BackgroundColor3 = Color3.new(1,1,1); flashFrame.Parent = flashGui
+	game.TweenService:Create(flashFrame, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {BackgroundTransparency=0}):Play()
+	task.delay(0.6, function()
+		game.TweenService:Create(flashFrame, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundTransparency=1}):Play()
+	end)
+	task.delay(1.1, function() flashGui:Destroy() end)
+
+	task.wait(.3)
+	skyboxFolder:Destroy()
+
+	-- Shards
+	for i=1,100 do
+		local shard = Instance.new("WedgePart", workspace.Thrown)
+		shard.Size = Vector3.new(0.4,1,1)
+		shard.BrickColor = BrickColor.new("Institutional white")
+		shard.Material = Enum.Material.Glass
+		local rx = math.rad(math.random(0,360))
+		local ry = math.rad(math.random(0,360))
+		local rz = math.rad(math.random(0,360))
+		shard.CFrame = tsh_d.CFrame * CFrame.Angles(rx,ry,rz) * CFrame.new(0,0,-40)
+		shard.CanCollide=true; shard.CastShadow=false; shard.Anchored=false; shard.Transparency=0.4
+		shard.Velocity = shard.CFrame.LookVector * 100
+		task.delay(4, function()
+			game.TweenService:Create(shard, TweenInfo.new(1), {Transparency=1}):Play()
+			task.delay(1, shard.Destroy, shard)
+		end)
+	end
+
+	domModel:Destroy()
+	tableflipconn:Disconnect()
+end)
+
+-- ===== ULT 3: ULT UPPERCUT (140164642047188) - DO TSH ===================================
+humanoid.AnimationPlayed:Connect(function(animTrack)
+	if animTrack.Animation.AnimationId ~= "rbxassetid://140164642047188" then return end
+	animTrack:AdjustWeight(-99999, 0)
+
+	-- Muta sons originais existentes
+	for _,a in ipairs(game:GetDescendants()) do
+		if a:IsA("Sound") then
+			if a.SoundId=="rbxassetid://124500262760328" or a.SoundId=="rbxassetid://86719701897680"
+			or a.SoundId=="rbxassetid://130981971650660" or a.SoundId=="rbxassetid://110971874775939"
+			or a.SoundId=="rbxassetid://138606736980530" then
+				a.Volume=0; RunService.RenderStepped:Wait(); a:Destroy()
+			end
+		end
+	end
+	ultconn = game.DescendantAdded:Connect(function(a)
+		if a:IsA("Sound") then
+			if a.SoundId=="rbxassetid://124500262760328" or a.SoundId=="rbxassetid://86719701897680"
+			or a.SoundId=="rbxassetid://130981971650660" or a.SoundId=="rbxassetid://110971874775939"
+			or a.SoundId=="rbxassetid://138606736980530" then
+				a.Volume=0; RunService.RenderStepped:Wait(); a:Destroy()
+			end
+		end
+	end)
+
+	task.wait(.3)
+	tsh_sound("ult_uppercut.mp3", 2, tsh_d)
+
+	task.delay(1, function()
+		tsh_sound("ult_grind.mp3", 2, tsh_d)
+		task.delay(.4, function()
+			local slam = tsh_i.DevilThrow.Slam:Clone()
+			slam.Parent = tsh_d
+			slam.CFrame = tsh_d.CFrame * CFrame.new(0,-3,0) + tsh_d.CFrame.LookVector
+			tsh_f.EmitFromAttribute(slam)
+			tsh_f.DestroyByMaxLifetime(slam)
+
+			local rootAtt = tsh_d:FindFirstChild("RootAttachment") or Instance.new("Attachment", tsh_d)
+			local lv = Instance.new("LinearVelocity")
+			lv.Attachment0 = rootAtt; lv.MaxForce = math.huge
+			lv.VectorVelocity = tsh_d.CFrame.LookVector * 50; lv.Parent = tsh_d
+			local av = Instance.new("AngularVelocity")
+			av.Attachment0 = rootAtt; av.MaxTorque = math.huge
+			av.AngularVelocity = Vector3.zero; av.Parent = tsh_d
+
+			task.delay(.3, function()
+				lv.VectorVelocity = tsh_d.CFrame.LookVector * 100
+				local trail = tsh_i.DevilThrow.Trail:Clone()
+				trail.Parent = tsh_d
+				trail.CFrame = tsh_d.CFrame + tsh_d.CFrame.LookVector
+				tsh_f.AttachTo(trail, {Part=tsh_d, Offset=CFrame.new(0,3,0)})
+				tsh_f.EnableParticle(trail, true)
+				game.TweenService:Create(lv, TweenInfo.new(4.5, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+					VectorVelocity = tsh_d.CFrame.LookVector
+				}):Play()
+				task.delay(1.9, function()
+					tsh_f.EnableParticle(trail, false)
+					game.Debris:AddItem(trail, 2)
+					lv:Destroy(); av:Destroy()
+				end)
+			end)
+		end)
+	end)
+
+	local mainAnim = tsh_loadAnim(112620365240235)
+	mainAnim.Priority = Enum.AnimationPriority.Action4
+	mainAnim:Play(.1); mainAnim:AdjustSpeed(.8); mainAnim.TimePosition = .3
+
+	task.wait(4.5)
+	tsh_sound("ult_end.mp3", 2, tsh_d)
+	mainAnim:Stop()
+
+	local anim2 = tsh_loadAnim(89044067797964)
+	anim2.Priority = Enum.AnimationPriority.Action4
+	anim2:Play(.1); anim2:AdjustSpeed(.8)
+	task.wait(1)
+	anim2:Stop()
+
+	local tpFX = tsh_i.TeleportFX:Clone()
+	tpFX.Parent = tsh_d
+	tpFX.CFrame = tsh_d.CFrame + tsh_d.CFrame.LookVector
+	tsh_f.EmitFromAttribute(tpFX); tsh_f.DestroyByMaxLifetime(tpFX)
+
+	local anim3 = tsh_loadAnim(105811521074269)
+	anim3.Priority = Enum.AnimationPriority.Action4
+	anim3:Play(.1); anim3:AdjustSpeed(1.1)
+
+	task.wait(.2)
+	local rootAtt2 = tsh_d:FindFirstChild("RootAttachment") or Instance.new("Attachment", tsh_d)
+	local lv2 = Instance.new("LinearVelocity")
+	lv2.Attachment0 = rootAtt2; lv2.MaxForce = math.huge
+	lv2.VectorVelocity = tsh_d.CFrame.LookVector * 70; lv2.Parent = tsh_d
+	local av2 = Instance.new("AngularVelocity")
+	av2.Attachment0 = rootAtt2; av2.MaxTorque = math.huge
+	av2.AngularVelocity = Vector3.zero; av2.Parent = tsh_d
+	game.TweenService:Create(lv2, TweenInfo.new(2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+		VectorVelocity = tsh_d.CFrame.LookVector
+	}):Play()
+	task.delay(2, function() lv2:Destroy(); av2:Destroy() end)
+
+	animTrack.Stopped:Wait()
+	ultconn:Disconnect()
+end)
+
+-- ===== SKILL: SHRINE TECHNIQUE (do TSH, sub-skill, tecla Z) =====
+task.spawn(function()
+	local UIS = game:GetService("UserInputService")
+	local TS  = game:GetService("TweenService")
+	local pg  = player.PlayerGui
+
+	-- Espera o hotbar e o cooldown template
+	local hotbarGui, cdTemplate
+	repeat
+		RunService.RenderStepped:Wait()
+		for _,v in ipairs(pg:GetDescendants()) do
+			if v.Name=="Hotbar" and v:IsA("Frame") then hotbarGui=v end
+			if v.Name=="Cooldown" and v:IsA("Frame") and v.Parent and v.Parent.Name=="Base" then cdTemplate=v end
+		end
+	until hotbarGui and cdTemplate
+
+	-- Acha o slot 6 do hotbar (igual TSH usa como base)
+	local srcSlot = hotbarGui:FindFirstChild("6") or hotbarGui:GetChildren()[6]
+	if not srcSlot then return end
+
+	-- Clona e configura o slot (igual TSH exato)
+	local shrineSlot = srcSlot:Clone()
+	local shrineBase = shrineSlot.Base
+	shrineSlot.Name = "ShrineSubSkill"
+	shrineSlot.Parent = hotbarGui
+	shrineSlot.Visible = true
+	shrineSlot.Position = UDim2.new(
+		srcSlot.Base.Position.X.Scale, srcSlot.Base.Position.X.Offset,
+		srcSlot.Base.Position.Y.Scale, srcSlot.Base.Position.Y.Offset
+	)
+	-- Posiciona onde ficava o Agito (LayoutOrder=-3, antes do Mahoraga)
+	shrineSlot.LayoutOrder = -3
+
+	shrineBase.Reuse.Visible = true
+	shrineBase.Reuse.Font = Enum.Font.Merriweather
+	pcall(function() shrineBase.Reuse.Reuse.Font = Enum.Font.Merriweather end)
+	shrineBase.ToolName.Text = "Shrine Technique"
+	if shrineBase:FindFirstChild("Number") then
+		shrineBase.Number.Text = "Z"
+		pcall(function() shrineBase.Number.Number.Text = "Z" end)
+	end
+
+	-- Cooldown visual (igual TSH: clona cdTemplate e tween pra 0)
+	local function startCooldown()
+		if shrineBase:FindFirstChild("Cooldown") then return end
+		local cd = cdTemplate:Clone()
+		cd.Parent = shrineBase
+		TS:Create(cd, TweenInfo.new(8, Enum.EasingStyle.Linear), {
+			Size = UDim2.new(1, 0, 0, 0)
+		}):Play()
+		task.delay(8, function() if cd then cd:Destroy() end end)
+	end
+
+	-- Ativação (igual TSH exato)
+	local function activate()
+		char:SetAttribute("Sukuna_SHRINEACTIVE", true)
+
+		local auraFX = tsh_i.Aura:Clone()
+		auraFX.Parent = tsh_d
+		auraFX.CFrame = tsh_d.CFrame + tsh_d.CFrame.LookVector
+		tsh_f.EmitFromAttribute(auraFX)
+		tsh_f.DestroyByMaxLifetime(auraFX)
+
+		tsh_d.Anchored = true
+		tsh_sound("shrine_technique.mp3", 2, tsh_d)
+
+		pcall(function()
+			char.Communicate:FireServer(unpack({
+				[1] = {
+					["Tool"] = player.Backpack["Normal Punch"],
+					["Goal"] = "Console Move"
+				}
+			}))
+		end)
+
+		task.delay(0.4, function()
+			local tpFX = tsh_i.TeleportFX:Clone()
+			tpFX.Parent = tsh_d
+			tpFX.CFrame = tsh_d.CFrame + tsh_d.CFrame.LookVector
+			tsh_f.EmitFromAttribute(tpFX)
+			tsh_f.DestroyByMaxLifetime(tpFX)
+			local dist = 150 * 0.3
+			local targetCF = tsh_d.CFrame + (tsh_d.CFrame.LookVector * dist)
+			TS:Create(tsh_d, TweenInfo.new(0.5, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+				CFrame = targetCF
+			}):Play()
+		end)
+
+		task.delay(0.6, function()
+			tsh_sound("heiandawn_aerial_hit.mp3", 2, workspace)
+			tsh_d.Anchored = false
+
+			local hitFX = tsh_i.HeianDawn.Hit:Clone()
+			hitFX.Parent = tsh_d
+			hitFX.CFrame = tsh_d.CFrame * CFrame.new(0,0,-5) + tsh_d.CFrame.LookVector
+			tsh_f.EmitFromAttribute(hitFX)
+			tsh_f.DestroyByMaxLifetime(hitFX)
+
+			local proj = tsh_i.HeianDawn.Projectile:Clone()
+			proj.Parent = workspace.Thrown
+			local projPart = proj.PrimaryPart or proj:FindFirstChildWhichIsA("BasePart")
+			local offsets = {}
+			for _,p in ipairs(proj:GetChildren()) do
+				if p:IsA("BasePart") and p ~= projPart then
+					offsets[p] = projPart.CFrame:ToObjectSpace(p.CFrame)
+				end
+			end
+			local syncConn
+			syncConn = RunService.Heartbeat:Connect(function()
+				for p,off in pairs(offsets) do p.CFrame = projPart.CFrame * off end
+			end)
+			projPart.CFrame = tsh_d.CFrame * CFrame.new(0,0,-4) * CFrame.Angles(0,0,math.rad(90))
+			local tw = TS:Create(projPart, TweenInfo.new(2, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {
+				CFrame = projPart.CFrame + (tsh_d.CFrame.LookVector * 800)
+			})
+			tw:Play()
+			tw.Completed:Connect(function() syncConn:Disconnect(); proj:Destroy() end)
+
+			task.delay(1, function()
+				char:SetAttribute("Sukuna_SHRINEACTIVE", false)
+			end)
+		end)
+	end
+
+	-- Tecla Z (igual TSH)
+	UIS.InputBegan:Connect(function(input, gpe)
+		if gpe then return end
+		if input.KeyCode == Enum.KeyCode.Z and not shrineBase:FindFirstChild("Cooldown") then
+			activate()
+			startCooldown()
+		end
+	end)
+
+	-- Clique no botão (igual TSH)
+	shrineBase.MouseButton1Click:Connect(function()
+		if not shrineBase:FindFirstChild("Cooldown") then
+			activate()
+			startCooldown()
+		end
+	end)
+end)
+
+-- ===== SKILL: NUE TOTALITY =====
+local meshId="rbxassetid://97640464876561"
+local textureId="rbxassetid://94148477346737"
+
+local function NueTotalitySkill()
+	local camera=workspace.CurrentCamera
+	local nue=Instance.new("Part")
+	nue.Name="Nue_Montaria";nue.Size=Vector3.new(20,2,20)
+	nue.Transparency=0;nue.CanCollide=true;nue.Anchored=false;nue.Massless=true;nue.Parent=workspace
+	local mesh=Instance.new("SpecialMesh",nue)
+	mesh.MeshId=meshId;mesh.TextureId=textureId;mesh.Scale=Vector3.new(25,25,25)
+	nue.CFrame=hrp.CFrame*CFrame.new(0,10,-5)
+	task.wait(0.1)
+	hrp.CFrame=nue.CFrame*CFrame.new(0,5,0)
+	local rideWeld=Instance.new("Weld",nue)
+	rideWeld.Part0=nue;rideWeld.Part1=hrp;rideWeld.C0=CFrame.new(0,5,0)
+	local rideAnim=Instance.new("Animation")
+	rideAnim.AnimationId="rbxassetid://18464351556"
+	local rideTrack=animator:LoadAnimation(rideAnim)
+	rideTrack.Priority=Enum.AnimationPriority.Action4;rideTrack.Looped=true;rideTrack:Play()
+	task.spawn(function()
+		repeat task.wait() until rideTrack.Length>0
+		rideTrack.TimePosition=3;rideTrack:AdjustSpeed(0)
+	end)
+	local att=Instance.new("Attachment",nue)
+	local lv=Instance.new("LinearVelocity",nue)
+	lv.Attachment0=att;lv.MaxForce=math.huge;lv.VectorVelocity=Vector3.new(0,0,0)
+	local ao=Instance.new("AlignOrientation",nue)
+	ao.Attachment0=att;ao.Mode=Enum.OrientationAlignmentMode.OneAttachment
+	ao.MaxTorque=math.huge;ao.Responsiveness=200
+	local speed=70
+	local connection
+	connection=RunService.RenderStepped:Connect(function()
+		if nue and nue.Parent then
+			ao.CFrame=camera.CFrame*CFrame.Angles(0,math.rad(0),0)
+			lv.VectorVelocity=camera.CFrame.LookVector*speed
+		else connection:Disconnect() end
+	end)
+	local s=Instance.new("Sound",nue)
+	s.SoundId="rbxassetid://130767405";s.Volume=4;s:Play()
+	task.spawn(function()
+		local pg=player:WaitForChild("PlayerGui")
+		local sg=Instance.new("ScreenGui");sg.Name="NueCooldown";sg.ResetOnSpawn=false;sg.IgnoreGuiInset=true;sg.Parent=pg
+		local bar=Instance.new("Frame",sg)
+		bar.Size=UDim2.new(0,200,0,12);bar.Position=UDim2.new(0.5,-100,0.9,0)
+		bar.BackgroundColor3=Color3.fromRGB(180,0,0);bar.BorderSizePixel=0
+		local corner=Instance.new("UICorner",bar);corner.CornerRadius=UDim.new(0,6)
+		TweenService:Create(bar,TweenInfo.new(10,Enum.EasingStyle.Linear),{Size=UDim2.new(0,0,0,12)}):Play()
+		task.wait(10)
+		if connection then connection:Disconnect() end
+		rideTrack:Stop()
+		if nue and nue.Parent then
+			rideWeld:Destroy()
+			lv.VectorVelocity=Vector3.new(0,-60,0)
+			task.wait(0.15)
+			nue:Destroy()
+		end
+		sg:Destroy()
+	end)
+end
+;(getgenv and getgenv() or _G).Death_Port_SkillMaker_Create("Nue Totality",nil,10,false,NueTotalitySkill)
+
+-- ===== SKILL: HEIAN RUN =====
+local heianRunStopped=false
+
+local function spawnHandVFX(duration)
+	task.spawn(function()
+		local rArm=char:FindFirstChild("Right Arm");if not rArm then return end
+		local p=Instance.new("Part");p.Size=Vector3.new(1,2,1);p.Transparency=1;p.CanCollide=false;p.Anchored=false
+		p.CFrame=rArm.CFrame*CFrame.new(0,-0.85,0)
+		local pe1=Instance.new("ParticleEmitter",p)
+		pe1.Name="Aura";pe1.Lifetime=NumberRange.new(0.4,0.6);pe1.FlipbookMode=Enum.ParticleFlipbookMode.OneShot
+		pe1.Color=ColorSequence.new(Color3.new(1,0.6,0.6));pe1.ZOffset=2;pe1.LightEmission=-5
+		pe1.SpreadAngle=Vector2.new(360,360);pe1.Speed=NumberRange.new(0,2);pe1.Brightness=5
+		pe1.FlipbookLayout=Enum.ParticleFlipbookLayout.Grid4x4;pe1.Texture="rbxassetid://9285330517"
+		pe1.Acceleration=Vector3.new(0,15,0);pe1.Rotation=NumberRange.new(-360,360)
+		pe1.LockedToPart=true;pe1.Rate=15;pe1.EmissionDirection=Enum.NormalId.Front
+		pe1.Size=NumberSequence.new(1,0.38)
+		local pe2=Instance.new("ParticleEmitter",p)
+		pe2.Name="Sparks";pe2.Lifetime=NumberRange.new(0.3,0.5);pe2.FlipbookMode=Enum.ParticleFlipbookMode.OneShot
+		pe2.Color=ColorSequence.new(Color3.new(1,0.6,0.6));pe2.ZOffset=2;pe2.LightEmission=-5
+		pe2.SpreadAngle=Vector2.new(360,360);pe2.Speed=NumberRange.new(0,5);pe2.Brightness=5
+		pe2.FlipbookLayout=Enum.ParticleFlipbookLayout.Grid4x4;pe2.Texture="rbxassetid://15269497616"
+		pe2.Acceleration=Vector3.new(0,20,0);pe2.Rotation=NumberRange.new(-360,360);pe2.Rate=100
+		pe2.VelocityInheritance=0.5;pe2.FlipbookStartRandom=true
+		local att1=Instance.new("Attachment",p);att1.Name="A1";att1.Position=Vector3.new(0,-1,-2)
+		local att2=Instance.new("Attachment",p);att2.Name="A0";att2.Position=Vector3.new(0,-1,2)
+		local trail=Instance.new("Trail",p);trail.FaceCamera=true
+		trail.Attachment0=att2;trail.Attachment1=att1
+		trail.Texture="rbxassetid://6045867277"
+		trail.Color=ColorSequence.new(Color3.fromRGB(255,100,100))
+		trail.WidthScale=NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(1,0,0)})
+		trail.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0,0),NumberSequenceKeypoint.new(1,1,0)})
+		trail.Lifetime=1;trail.LightEmission=1;trail.Brightness=3
+		trail.TextureMode=Enum.TextureMode.Wrap;trail.TextureLength=8
+		p.Anchored=false;p.CanCollide=false;p.Parent=char
+		local w=Instance.new("Weld");w.Part0=rArm;w.Part1=p
+		w.C0=rArm.CFrame:inverse()*p.CFrame;w.Parent=rArm
+		task.wait(duration)
+		pe1.Rate=0;pe2.Rate=0;trail:Destroy();att1:Destroy();att2:Destroy()
+		task.wait(3);w:Destroy();p:Destroy()
+	end)
+end
+
+local function HeianRunSkill()
+	heianRunStopped=false
+	local a1=Instance.new("Animation");a1.AnimationId="rbxassetid://18253337048"
+	local t1=humanoid:LoadAnimation(a1);t1:Play();t1:AdjustSpeed(0.1)
+	spawnHandVFX(4)
+	local sg=Instance.new("Sound",char);sg.SoundId="rbxassetid://97960256382964";sg.Volume=3;sg:Play()
+	game:GetService("Debris"):AddItem(sg,5)
+	local rm=Instance.new("Sound",char);rm.SoundId="rbxassetid://4085790525";rm.Volume=3;rm:Play()
+	game:GetService("Debris"):AddItem(rm,5)
+	local r2=Instance.new("Sound",char);r2.SoundId="rbxassetid://4086203738";r2.Volume=3;r2:Play()
+	game:GetService("Debris"):AddItem(r2,5)
+	task.wait(0.6)
+	for _,tr in pairs(humanoid:GetPlayingAnimationTracks()) do tr:Stop() end
+	local sw=Instance.new("Sound",char);sw.SoundId="rbxassetid://3848835272";sw.Volume=1;sw.TimePosition=0.2;sw:Play()
+	game:GetService("Debris"):AddItem(sw,5)
+	local rs=Instance.new("Sound",char);rs.SoundId="rbxassetid://17429233290";rs.Volume=1
+	rs.TimePosition=2;rs.PlaybackSpeed=0.5;rs.Parent=char;rs:Play()
+	local a2=Instance.new("Animation");a2.AnimationId="rbxassetid://18253337048"
+	local t2=humanoid:LoadAnimation(a2);t2:Play();t2:AdjustSpeed(0.2);t2.TimePosition=0.1
+	local bv=Instance.new("BodyVelocity",hrp)
+	bv.MaxForce=Vector3.new(10000000,10000000,10000000)
+	task.spawn(function()
+		local s=tick()
+		while tick()-s<3 do
+			task.wait(0.1)
+			if heianRunStopped then bv:Destroy();return end
+			bv.Velocity=hrp.CFrame.LookVector*100
+		end
+		bv:Destroy()
+	end)
+	task.wait(3)
+	for _,tr in pairs(humanoid:GetPlayingAnimationTracks()) do tr:Stop() end
+	rs:Destroy()
+	local sl=Instance.new("Sound",char);sl.SoundId="rbxassetid://4299510555";sl.Volume=1;sl.TimePosition=0.2;sl:Play()
+	game:GetService("Debris"):AddItem(sl,3)
+	local a3=Instance.new("Animation");a3.AnimationId="rbxassetid://119325239112989"
+	local t3=humanoid:LoadAnimation(a3);t3:Play();t3:AdjustSpeed(1)
+end
+;(getgenv and getgenv() or _G).Death_Port_SkillMaker_Create("Heian Run",nil,5,false,HeianRunSkill)
+
+-- ===== IDLE CUSTOMIZADA =====
+pcall(function() getgenv().SukunaIdle:Disconnect() end)
+
+getgenv().SukunaIdle = humanoid.AnimationPlayed:Connect(function(v)
+	if v.Animation.AnimationId == "rbxassetid://10479335397" then
+		v:AdjustWeight(-99999, 0)
+
+		local anim = Instance.new("Animation")
+		anim.AnimationId = "rbxassetid://133818134745501"
+		local track = humanoid:LoadAnimation(anim)
+		track.Priority = Enum.AnimationPriority.Idle
+		track.Looped = true
+		track:Play(0.3)
+		track:AdjustSpeed(0)
+
+		local startTime = 7.10
+		local endTime = 7.15
+		local cycleDuration = 1.5
+		local timeElapsed = 0
+		local conn
+		conn = game:GetService("RunService").Heartbeat:Connect(function(dt)
+			timeElapsed = (timeElapsed + dt) % (cycleDuration * 2)
+			local alpha = (math.sin((timeElapsed / cycleDuration) * math.pi - math.pi / 2) + 1) / 2
+			track.TimePosition = startTime + (endTime - startTime) * alpha
+		end)
+
+		v.Stopped:Wait()
+		conn:Disconnect()
+		track:Stop(0.3)
+	end
+end)
+
+print("Sukuna V3 carregado!")
+
+-- ===== IDLE CUSTOMIZADA =====
+pcall(function() getgenv().SukunaIdle:Disconnect() end)
+
+getgenv().SukunaIdle = humanoid.AnimationPlayed:Connect(function(v)
+	if v.Animation.AnimationId == "rbxassetid://10479335397" then
+		v:AdjustWeight(-99999, 0)
+
+		local idleAnim = Instance.new("Animation")
+		idleAnim.AnimationId = "rbxassetid://133818134745501"
+		local k = animator:LoadAnimation(idleAnim)
+		k.Priority = Enum.AnimationPriority.Idle
+		k.Looped = true
+		k:Play(0.3)
+		k:AdjustSpeed(0.5)
+
+		v.Stopped:Wait()
+		k:Stop(0.3)
+	end
+end)
